@@ -2,6 +2,7 @@ package com.clinic.domain;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -20,7 +21,11 @@ public record Schedule(ScheduleId id, WorkingHours workingHours, List<TimeSchedu
 
         var isOverlapping = timeSlots
                 .stream()
-                .anyMatch(slot -> timeSlots.stream().anyMatch(otherSlot -> slot != otherSlot && slot.overlaps(otherSlot)));
+                .anyMatch(slot -> timeSlots.stream().anyMatch(otherSlot ->
+                        slot != otherSlot &&
+                        !slot.appointmentId().equals(otherSlot.appointmentId()) &&
+                        slot.overlaps(otherSlot))
+                );
         if (isOverlapping)
             throw new IllegalArgumentException("Appointment overlaps with another appointment");
     }
@@ -81,7 +86,19 @@ public record Schedule(ScheduleId id, WorkingHours workingHours, List<TimeSchedu
         var newTimeSlot = new TimeSchedule(startTime, startTime.plus(duration), appointmentId);
         var newSlots = new ArrayList<>(timeSlots); //copy original slots
         newSlots.add(newTimeSlot); //add a new time slot to the copy
+        System.out.println(newSlots.toString());
         return new Schedule(id, workingHours, Collections.unmodifiableList(newSlots));
+    }
+
+    public Schedule removeAppointment(String appointmentId, LocalDateTime oldDateTime) {
+        var newSlots = new ArrayList<>(timeSlots);
+        for (TimeSchedule timeSlot : timeSlots) {
+            if (timeSlot.appointmentId().equals(appointmentId) && timeSlot.startTime.equals(oldDateTime.toLocalTime())) {
+                newSlots.remove(timeSlot);
+                return new Schedule(id, workingHours, Collections.unmodifiableList(newSlots));
+            }
+        }
+        throw new IllegalArgumentException("Appointment does not exist for it be rescheduled");
     }
 }
 

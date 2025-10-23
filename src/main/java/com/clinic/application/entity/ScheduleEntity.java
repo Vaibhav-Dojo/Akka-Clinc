@@ -1,4 +1,4 @@
-package com.clinic.application;
+package com.clinic.application.entity;
 
 import akka.Done;
 import akka.javasdk.annotations.Component;
@@ -7,6 +7,7 @@ import akka.javasdk.keyvalueentity.KeyValueEntityContext;
 import com.clinic.domain.Schedule;
 
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Optional;
 
@@ -17,6 +18,7 @@ public class ScheduleEntity extends KeyValueEntity<Schedule> {
     public ScheduleEntity(KeyValueEntityContext context) {
         this.entityId = Schedule.ScheduleId.fromString(context.entityId());
     }
+    public record RemoveTimeSlotCommand(String appointmentId, LocalDateTime oldDateTime) {}
 
     public Effect<Done> createSchedule(Schedule.WorkingHours workingHours) {
         if (currentState() != null)
@@ -26,6 +28,18 @@ public class ScheduleEntity extends KeyValueEntity<Schedule> {
         return effects()
                 .updateState(schedule)
                 .thenReply(Done.getInstance());
+    }
+
+    public Effect<Done> removeTimeSlot(RemoveTimeSlotCommand removeTimeSlotCommand) {
+        if (currentState() == null){
+            return effects().error("Schedule dosen't exists");
+        }
+        var newState = currentState()
+                .removeAppointment(removeTimeSlotCommand.appointmentId, removeTimeSlotCommand.oldDateTime);
+        return effects()
+                .updateState(newState)
+                .thenReply(Done.getInstance());
+
     }
 
     public record ScheduleAppointmentData(LocalTime startTime, Duration duration, String appointmentId) {

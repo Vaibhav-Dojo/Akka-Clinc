@@ -1,11 +1,11 @@
-package com.clinic.application;
+package com.clinic.application.entity;
 
 import akka.Done;
 import akka.javasdk.annotations.Component;
 import akka.javasdk.eventsourcedentity.EventSourcedEntity;
 import akka.javasdk.eventsourcedentity.EventSourcedEntityContext;
 import com.clinic.domain.Appointment;
-import com.clinic.domain.AppointmentEvents;
+import com.clinic.domain.events.AppointmentEvents;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -35,7 +35,9 @@ public class AppointmentEntity extends EventSourcedEntity<Appointment, Appointme
     }
 
     public Effect<Done> reschedule(RescheduleCmd cmd) {
-        if (currentState() == null)
+        System.out.print("#Starting Appointment Reschedule #");
+        System.out.println(currentState().id());
+        if (currentState().id() == null)
             return effects().error("Appointment doesn't exist");
         return effects()
                 .persist(new AppointmentEvents.Rescheduled(cmd.newDateTime, cmd.doctorId))
@@ -93,6 +95,7 @@ public class AppointmentEntity extends EventSourcedEntity<Appointment, Appointme
     }
 
     public Effect<Optional<Appointment>> getAppointment() {
+        System.out.print("Appointment id: " + this.entityId);
         return effects().reply(Optional.ofNullable(currentState()));
     }
 

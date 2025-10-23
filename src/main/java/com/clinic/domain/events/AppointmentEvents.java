@@ -1,4 +1,4 @@
-package com.clinic.domain;
+package com.clinic.domain.events;
 
 import akka.javasdk.annotations.TypeName;
 

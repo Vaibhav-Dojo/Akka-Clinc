@@ -1,9 +1,12 @@
-package com.clinic.application;
+package com.clinic.application.workflow;
 
 import akka.Done;
 import akka.javasdk.annotations.Component;
 import akka.javasdk.client.ComponentClient;
 import akka.javasdk.workflow.Workflow;
+import com.clinic.application.entity.AppointmentEntity;
+import com.clinic.application.entity.ScheduleEntity;
+import com.clinic.domain.state.RegisterAppointmentState;
 import com.clinic.domain.Schedule;
 
 import java.time.Duration;
@@ -84,4 +87,5 @@ public class RegisterAppointmentWorkflow extends Workflow<RegisterAppointmentSta
 
         return stepEffects().thenEnd();
     }
+
 }

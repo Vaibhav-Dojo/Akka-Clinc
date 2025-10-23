@@ -8,13 +8,11 @@ import akka.javasdk.annotations.http.Put;
 import akka.javasdk.client.ComponentClient;
 import akka.javasdk.http.AbstractHttpEndpoint;
 import akka.javasdk.http.HttpException;
-import com.clinic.application.AppointmentEntity;
-import com.clinic.application.RegisterAppointmentWorkflow;
-import com.clinic.application.ScheduleEntity;
+import com.clinic.application.entity.AppointmentEntity;
+import com.clinic.application.workflow.RegisterAppointmentWorkflow;
+import com.clinic.application.workflow.RescheduleAppointmentWorkflow;
 import com.clinic.domain.Appointment;
-import com.clinic.domain.Schedule;
 
-import java.time.Duration;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -57,10 +55,24 @@ public class AppointmentEndpoint extends AbstractHttpEndpoint {
 
     @Put("{id}")
     public void reschedule(String id, RescheduleAppointmentRequest body) {
+        var oldAppointment = getAppointment(id);
+        LocalDate date = parseDate(body.date);
+        if (date.isBefore(LocalDate.now())) {
+            throw HttpException.badRequest("Cannot schedule an appointment for past dates");
+        }
+
+        var workflowId = UUID.randomUUID().toString();
+
         componentClient
-                .forEventSourcedEntity(id)
-                .method(AppointmentEntity::reschedule)
-                .invoke(new AppointmentEntity.RescheduleCmd(parseDate(body.date).atTime(parseTime(body.startTime)), body.doctorId));
+                .forWorkflow(workflowId)
+                .method(RescheduleAppointmentWorkflow::startReschedule)
+                .invoke(new RescheduleAppointmentWorkflow.RescheduleAppointmentCommand(
+                        id,
+                        date.atTime(parseTime(body.startTime)),
+                        oldAppointment.dateTime(),
+                        body.doctorId,
+                        oldAppointment.doctorId()
+                        ));
     }
 
     public record AddNotesRequest(String notes) {

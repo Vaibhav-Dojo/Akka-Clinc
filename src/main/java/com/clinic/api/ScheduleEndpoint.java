@@ -7,11 +7,10 @@ import akka.javasdk.annotations.http.Put;
 import akka.javasdk.client.ComponentClient;
 import akka.javasdk.http.AbstractHttpEndpoint;
 import akka.javasdk.http.HttpException;
-import com.clinic.application.ScheduleEntity;
+import com.clinic.application.entity.ScheduleEntity;
 import com.clinic.domain.Schedule;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 
 import static com.clinic.api.common.Validation.parseDate;
 import static com.clinic.api.common.Validation.parseTime;
